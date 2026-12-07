@@ -1,7 +1,11 @@
 import 'person.dart';
 
 class PeoplePage {
-  const PeoplePage({required this.people, required this.seed, required this.page});
+  const PeoplePage({
+    required this.people,
+    required this.seed,
+    required this.page,
+  });
 
   final List<Person> people;
   final String seed;

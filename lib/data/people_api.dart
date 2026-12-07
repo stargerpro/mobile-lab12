@@ -37,18 +37,25 @@ class PeopleApi {
     try {
       return PeoplePage.fromJson(json);
     } on TypeError {
-      throw const ApiException('The server sent data the app does not understand.');
+      throw const ApiException(
+        'The server sent data the app does not understand.',
+      );
     } on FormatException {
-      throw const ApiException('The server sent data the app does not understand.');
+      throw const ApiException(
+        'The server sent data the app does not understand.',
+      );
     }
   }
 
   Future<Map<String, dynamic>> _get(Uri uri) async {
     try {
-      final response =
-          await _client.get(uri).timeout(const Duration(seconds: 10));
+      final response = await _client
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) {
-        throw ApiException('Server answered ${response.statusCode}. Try again later.');
+        throw ApiException(
+          'Server answered ${response.statusCode}. Try again later.',
+        );
       }
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       if (json['error'] case final String message) {
@@ -56,7 +63,9 @@ class PeopleApi {
       }
       return json;
     } on TimeoutException {
-      throw const ApiException('The server took too long to answer. Check your connection.');
+      throw const ApiException(
+        'The server took too long to answer. Check your connection.',
+      );
     } on http.ClientException {
       throw const ApiException('Could not reach the server. Are you online?');
     } on FormatException {

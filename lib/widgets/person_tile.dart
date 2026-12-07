@@ -4,7 +4,12 @@ import '../models/person.dart';
 import 'person_avatar.dart';
 
 class PersonTile extends StatelessWidget {
-  const PersonTile({super.key, required this.person, this.onTap, this.trailing});
+  const PersonTile({
+    super.key,
+    required this.person,
+    this.onTap,
+    this.trailing,
+  });
 
   final Person person;
   final VoidCallback? onTap;
@@ -14,8 +19,10 @@ class PersonTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: PersonAvatar(url: person.thumbnail),
-      title: Text(person.fullName,
-          style: const TextStyle(fontWeight: FontWeight.bold)),
+      title: Text(
+        person.fullName,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       subtitle: Text('${person.city}, ${person.country} · ${person.nat}'),
       trailing: trailing,
       onTap: onTap,

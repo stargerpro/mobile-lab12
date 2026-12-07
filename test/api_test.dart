@@ -14,7 +14,9 @@ void main() {
   });
 
   test('a non-200 status throws ApiException', () {
-    final api = PeopleApi(client: MockClient((_) async => http.Response('', 503)));
+    final api = PeopleApi(
+      client: MockClient((_) async => http.Response('', 503)),
+    );
     expect(api.getPeople(seed: 'lab12'), throwsA(isA<ApiException>()));
   });
 
@@ -25,23 +27,30 @@ void main() {
     expect(api.getPeople(seed: 'lab12'), throwsA(isA<ApiException>()));
   });
 
-  test('the fixture parses and the request carries seed, page and nat', () async {
-    late Uri requested;
-    final api = PeopleApi(
-      client: MockClient((request) async {
-        requested = request.url;
-        return http.Response.bytes(
-          File('test/fixtures/people.json').readAsBytesSync(),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      }),
-    );
-    final page = await api.getPeople(seed: 'lab12', page: 2, nats: ['us', 'gb']);
+  test(
+    'the fixture parses and the request carries seed, page and nat',
+    () async {
+      late Uri requested;
+      final api = PeopleApi(
+        client: MockClient((request) async {
+          requested = request.url;
+          return http.Response.bytes(
+            File('test/fixtures/people.json').readAsBytesSync(),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+      final page = await api.getPeople(
+        seed: 'lab12',
+        page: 2,
+        nats: ['us', 'gb'],
+      );
 
-    expect(page.people, hasLength(3));
-    expect(requested.queryParameters['seed'], 'lab12');
-    expect(requested.queryParameters['page'], '2');
-    expect(requested.queryParameters['nat'], 'us,gb');
-  });
+      expect(page.people, hasLength(3));
+      expect(requested.queryParameters['seed'], 'lab12');
+      expect(requested.queryParameters['page'], '2');
+      expect(requested.queryParameters['nat'], 'us,gb');
+    },
+  );
 }

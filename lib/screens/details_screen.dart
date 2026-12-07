@@ -21,17 +21,29 @@ class DetailsScreen extends StatelessWidget {
           Center(child: PersonAvatar(url: person.picture, radius: 72)),
           const SizedBox(height: 16),
           Center(
-            child: Text(person.fullName,
-                style: Theme.of(context).textTheme.headlineSmall),
+            child: Text(
+              person.fullName,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
           ),
           const SizedBox(height: 16),
           _Row(Icons.email_outlined, 'Email', person.email),
           _Row(Icons.phone_outlined, 'Phone', person.phone),
-          _Row(Icons.home_outlined, 'Address',
-              '${person.city}, ${person.postcode}, ${person.country} (${person.nat})'),
-          _Row(Icons.cake_outlined, 'Birthday', '$birthday · ${person.age} years'),
-          _Row(Icons.place_outlined, 'Coordinates',
-              '${person.latitude}, ${person.longitude}'),
+          _Row(
+            Icons.home_outlined,
+            'Address',
+            '${person.city}, ${person.postcode}, ${person.country} (${person.nat})',
+          ),
+          _Row(
+            Icons.cake_outlined,
+            'Birthday',
+            '$birthday · ${person.age} years',
+          ),
+          _Row(
+            Icons.place_outlined,
+            'Coordinates',
+            '${person.latitude}, ${person.longitude}',
+          ),
           if (person.idValue != null)
             _Row(Icons.badge_outlined, 'ID', person.idValue!),
         ],
@@ -47,9 +59,6 @@ class _Row extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        leading: Icon(icon),
-        title: Text(value),
-        subtitle: Text(label),
-      );
+  Widget build(BuildContext context) =>
+      ListTile(leading: Icon(icon), title: Text(value), subtitle: Text(label));
 }

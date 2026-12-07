@@ -6,21 +6,21 @@ import 'package:people_book/models/people_page.dart';
 import 'package:people_book/models/person.dart';
 
 Map<String, dynamic> _person({Object? postcode = 12345, Object? idValue}) => {
-      'name': {'title': 'Mr', 'first': 'Test', 'last': 'Person'},
-      'location': {
-        'city': 'Leeds',
-        'country': 'United Kingdom',
-        'postcode': postcode,
-        'coordinates': {'latitude': '-69.8246', 'longitude': '12.5'},
-      },
-      'email': 'test@example.com',
-      'login': {'uuid': 'abc-123'},
-      'dob': {'date': '1990-05-01T10:00:00.000Z', 'age': 36},
-      'phone': '0123',
-      'id': {'name': '', 'value': idValue},
-      'picture': {'large': 'l.jpg', 'medium': 'm.jpg', 'thumbnail': 't.jpg'},
-      'nat': 'GB',
-    };
+  'name': {'title': 'Mr', 'first': 'Test', 'last': 'Person'},
+  'location': {
+    'city': 'Leeds',
+    'country': 'United Kingdom',
+    'postcode': postcode,
+    'coordinates': {'latitude': '-69.8246', 'longitude': '12.5'},
+  },
+  'email': 'test@example.com',
+  'login': {'uuid': 'abc-123'},
+  'dob': {'date': '1990-05-01T10:00:00.000Z', 'age': 36},
+  'phone': '0123',
+  'id': {'name': '', 'value': idValue},
+  'picture': {'large': 'l.jpg', 'medium': 'm.jpg', 'thumbnail': 't.jpg'},
+  'nat': 'GB',
+};
 
 void main() {
   test('fixture parses into three people with String postcode and double coordinates', () {
