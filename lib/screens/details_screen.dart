@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubit/favourites_cubit.dart';
+import '../data/people_api.dart';
 import '../models/person.dart';
 import '../widgets/favourite_button.dart';
 import '../widgets/person_avatar.dart';
@@ -56,17 +57,39 @@ class DetailsScreen extends StatelessWidget {
             selector: (state) => state.byId[person.uuid],
             builder: (context, stored) => stored == null
                 ? const SizedBox.shrink()
-                : ListTile(
-                    leading: const Icon(Icons.sticky_note_2_outlined),
-                    title: Text(stored.note ?? 'Add a note'),
-                    subtitle: const Text('Note'),
-                    trailing: const Icon(Icons.edit_outlined),
-                    onTap: () => editNote(context, stored),
+                : Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.sticky_note_2_outlined),
+                        title: Text(stored.note ?? 'Add a note'),
+                        subtitle: const Text('Note'),
+                        trailing: const Icon(Icons.edit_outlined),
+                        onTap: () => editNote(context, stored),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.cloud_upload_outlined),
+                          label: const Text('Send to DummyJSON (POST)'),
+                          onPressed: () => _post(context, stored),
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ],
       ),
     );
+  }
+}
+
+Future<void> _post(BuildContext context, Person person) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final id = await context.read<PeopleApi>().postToDummyJson(person);
+    messenger.showSnackBar(SnackBar(content: Text('DummyJSON created id $id')));
+  } on ApiException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
   }
 }
 

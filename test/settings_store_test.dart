@@ -37,4 +37,12 @@ void main() {
     expect(store.pageSize, 20);
     expect(store.seed, isNot('abc'));
   });
+
+  test('recent searches: newest first, no duplicates, five at most', () async {
+    final store = SettingsStore(await SharedPreferences.getInstance());
+    for (final q in ['a', 'b', 'c', 'd', 'e', 'f', 'B']) {
+      await store.addRecentSearch(q);
+    }
+    expect(store.recentSearches, ['B', 'f', 'e', 'd', 'c']);
+  });
 }

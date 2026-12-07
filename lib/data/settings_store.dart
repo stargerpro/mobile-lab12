@@ -8,6 +8,7 @@ class SettingsStore {
   static const _kPageSize = 'page_size';
   static const _kNationalities = 'nationalities';
   static const _kSeed = 'seed';
+  static const _kRecentSearches = 'recent_searches';
 
   bool get darkMode => _prefs.getBool(_kDarkMode) ?? false;
   Future<void> setDarkMode(bool value) => _prefs.setBool(_kDarkMode, value);
@@ -31,6 +32,21 @@ class SettingsStore {
   }
 
   Future<void> setSeed(String value) => _prefs.setString(_kSeed, value);
+
+  /// Last five favourites searches, newest first, no duplicates.
+  List<String> get recentSearches =>
+      _prefs.getStringList(_kRecentSearches) ?? const [];
+
+  Future<List<String>> addRecentSearch(String text) async {
+    final query = text.trim();
+    if (query.isEmpty) return recentSearches;
+    final next = [
+      query,
+      ...recentSearches.where((s) => s.toLowerCase() != query.toLowerCase()),
+    ].take(5).toList();
+    await _prefs.setStringList(_kRecentSearches, next);
+    return next;
+  }
 
   Future<void> reset() async {
     await _prefs.remove(_kDarkMode);

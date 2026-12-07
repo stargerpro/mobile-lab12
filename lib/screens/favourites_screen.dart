@@ -5,8 +5,27 @@ import '../cubit/favourites_cubit.dart';
 import '../widgets/person_tile.dart';
 import 'details_screen.dart';
 
-class FavouritesScreen extends StatelessWidget {
+class FavouritesScreen extends StatefulWidget {
   const FavouritesScreen({super.key});
+
+  @override
+  State<FavouritesScreen> createState() => _FavouritesScreenState();
+}
+
+class _FavouritesScreenState extends State<FavouritesScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.text = context.read<FavouritesCubit>().state.query;
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +42,9 @@ class FavouritesScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              onSubmitted: cubit.submitSearch,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 hintText: 'Search by first or last name',
@@ -32,6 +54,33 @@ class FavouritesScreen extends StatelessWidget {
               onChanged: cubit.search,
             ),
           ),
+          BlocBuilder<FavouritesCubit, FavouritesState>(
+            buildWhen: (a, b) => a.recentSearches != b.recentSearches,
+            builder: (context, state) => state.recentSearches.isEmpty
+                ? const SizedBox.shrink()
+                : SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        for (final q in state.recentSearches)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ActionChip(
+                              avatar: const Icon(Icons.history, size: 16),
+                              label: Text(q),
+                              onPressed: () {
+                                _search.text = q;
+                                cubit.submitSearch(q);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+          ),
+          const _StatsBar(),
           Expanded(
             child: BlocBuilder<FavouritesCubit, FavouritesState>(
               builder: (context, state) {
@@ -109,6 +158,39 @@ class FavouritesScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Stretch 2: favourites per nationality and average age, from SQL.
+class _StatsBar extends StatelessWidget {
+  const _StatsBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<FavouritesCubit, FavouritesState>(
+      builder: (context, state) {
+        if (state.byNat.isEmpty) return const SizedBox.shrink();
+        final nats = state.byNat.entries
+            .map((e) => '${e.key} ${e.value}')
+            .join(' · ');
+        final avg = state.averageAge?.toStringAsFixed(1) ?? '–';
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Row(
+            children: [
+              const Icon(Icons.bar_chart, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '$nats   ·   average age $avg',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

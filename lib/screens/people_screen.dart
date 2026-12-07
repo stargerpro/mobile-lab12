@@ -87,9 +87,24 @@ class _PeopleList extends StatelessWidget {
       onRefresh: cubit.refresh,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: state.people.length + 1,
+        itemCount: state.people.length + 1 + (state.offline ? 1 : 0),
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
+          if (state.offline) {
+            if (index == 0) {
+              return MaterialBanner(
+                leading: const Icon(Icons.cloud_off),
+                content: const Text('Offline: showing the last saved list.'),
+                actions: [
+                  TextButton(
+                    onPressed: cubit.retry,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              );
+            }
+            index -= 1;
+          }
           if (index == state.people.length) {
             return Padding(
               padding: const EdgeInsets.all(16),

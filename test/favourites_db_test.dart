@@ -117,4 +117,21 @@ void main() {
       await dir.delete(recursive: true);
     },
   );
+
+  test('stats by nationality and average age come from SQL', () async {
+    await db.add(_person('a', 'A', nat: 'GB'));
+    await db.add(_person('b', 'B', nat: 'US'));
+    await db.add(_person('c', 'C', nat: 'US'));
+
+    expect(await db.countByNat(), {'US': 2, 'GB': 1});
+    expect(await db.averageAge(), 30);
+  });
+
+  test('cachePeople replaces the offline copy and keeps order', () async {
+    await db.cachePeople([_person('a', 'A'), _person('b', 'B')]);
+    await db.cachePeople([_person('c', 'C'), _person('d', 'D')]);
+
+    expect((await db.cachedPeople()).map((p) => p.uuid), ['c', 'd']);
+    expect(await db.count(), 0, reason: 'the cache is not the favourites');
+  });
 }

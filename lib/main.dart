@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'cubit/favourites_cubit.dart';
 import 'cubit/people_cubit.dart';
@@ -13,6 +16,11 @@ import 'screens/people_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // sqflite has no plugin for Linux/Windows desktop: use the FFI factory there.
+  if (!kIsWeb && (Platform.isLinux || Platform.isWindows)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
   final prefs = await SharedPreferences.getInstance();
   final favourites = await FavouritesDb.open();
   runApp(PeopleBookApp(settings: SettingsStore(prefs), favourites: favourites));
@@ -39,10 +47,15 @@ class PeopleBookApp extends StatelessWidget {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => SettingsCubit(settings)),
-          BlocProvider(create: (_) => FavouritesCubit(favourites)..load()),
           BlocProvider(
-            create: (context) =>
-                PeopleCubit(context.read<PeopleApi>(), settings)..load(),
+            create: (_) => FavouritesCubit(favourites, settings)..load(),
+          ),
+          BlocProvider(
+            create: (context) => PeopleCubit(
+              context.read<PeopleApi>(),
+              settings,
+              cache: favourites,
+            )..load(),
           ),
         ],
         child: BlocListener<SettingsCubit, Settings>(
